@@ -18,10 +18,8 @@ The Current Maintainer of this work is the author.
 
 This work consists of the following files:
   - ujsreport.cls
-  - example-report.tex
-  - example-coursepaper.tex
+  - example.tex
   - README.md
-  - Makefile
   - latexmkrc
 
 and the derived files generated from these source files.

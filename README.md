@@ -34,17 +34,16 @@
 latexmk -xelatex example.tex
 ```
 
-清理辅助文件：
+清理常规辅助文件并保留 PDF：
 
 ```bash
-latexmk -c
+latexmk -c example.tex
 ```
 
-### 使用 Makefile
+如需同时清理本示例生成的参考文献文件（`.bbl`）和正反向搜索索引（`.synctex.gz`），在 PowerShell 中运行以下命令。如果编译时指定了 `-outdir=out`，清理时也要加上相同的参数。
 
-```bash
-make        # 编译
-make clean  # 清理辅助文件
+```powershell
+latexmk -c -bibtex -e '$clean_ext .= q{ synctex.gz xdv};' example.tex
 ```
 
 ### 手动编译
@@ -61,6 +60,7 @@ xelatex example.tex
 ```
 ├── example.tex          # 主文件
 ├── ujsreport.cls        # 模板文件
+├── latexmkrc            # latexmk 编译配置
 ├── data/                # 章节内容
 │   ├── abstract.tex     # 摘要
 │   ├── chapter01.tex    # 第一章
