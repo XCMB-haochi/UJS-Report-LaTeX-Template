@@ -109,7 +109,7 @@
 \RequirePackage[square,numbers,comma,sort&compress]{natbib}
 
 % 超链接
-\RequirePackage{hyperref}
+\RequirePackage[colorlinks=true]{hyperref}
 \RequirePackage{url}
 
 % 其他工具
@@ -179,12 +179,13 @@
 
 \geometry{
   paper = a4paper,
-  top = 25mm,
+  % 向上为双行页眉预留 19pt，保持横线和正文起点不变
+  top = \dimexpr25mm-19pt\relax,
   bottom = 20mm,
   left = 25mm,
   right = 20mm,
   bindingoffset = 5mm,
-  headheight = 13pt,
+  headheight = 32pt,
   foot = 6.4mm,
   includeheadfoot
 }
@@ -202,7 +203,7 @@
   chapter/beforeskip = 3.2ex,
   chapter/afterskip = 3.9ex,
   chapter/fixskip = true,
-  chapter/pagestyle = fancy,
+  chapter/pagestyle = mainmatter,
   % 二级标题：四号粗黑体
   section/format = \zihao{4}\bfseries\heiti,
   section/aftername = ~~,
@@ -221,38 +222,68 @@
 %% 页眉页脚设置
 %% ============================================================================
 
-\pagestyle{fancy}
-\fancyhf{}
-
-% 页眉设置：奇数页（正面）显示报告名，偶数页（反面）显示标题
-\fancyhead[C]{\zihao{5}\leftmark}
-% 页脚：页码居中
-\fancyfoot[C]{\zihao{5}\thepage}
-% 页眉横线宽度
-\renewcommand{\headrulewidth}{0.75pt}
-
-% 设置章节标记格式
+% 仅保留章名，兼容 \chapter[短标题]{长标题}
 \renewcommand{\chaptermark}[1]{\markboth{#1}{}}
 
-% 定义页眉文字存储
-\def\ujs@value@headertext{江苏大学课程报告}
-\newcommand{\headertext}[1]{\def\ujs@value@headertext{#1}}
-
-% 正文页面样式
-\fancypagestyle{mainmatter}{%
-  \fancyhf{}
-  \fancyhead[CO]{\zihao{5}\ujs@value@headertext}
-  \fancyhead[CE]{\zihao{5}\ujs@value@class\quad\quad\ujs@value@studentid\quad\quad\ujs@value@author}
-  \fancyfoot[C]{\zihao{5}\thepage}
-  \renewcommand{\headrulewidth}{0.75pt}
+% 普通标题保持原字号，过长时等比缩小，避免占用相邻栏位
+\newcommand{\ujs@fitheader}[2]{%
+  \sbox\@tempboxa{#2}%
+  \ifdim\wd\@tempboxa>#1\relax
+    \resizebox{#1}{!}{\usebox\@tempboxa}%
+  \else
+    \usebox\@tempboxa
+  \fi
 }
 
-% 设置罗马数字页码为大写
+% 首页两行共用相同的三栏宽度，题目始终相对版心居中
+\newcommand{\ujs@headerrow}[3]{%
+  \hbox to \headwidth{%
+    \makebox[.18\headwidth][l]{\ujs@fitheader{.18\headwidth}{#1}}%
+    \hfil\ujs@fitheader{.60\headwidth}{#2}\hfil
+    \makebox[.18\headwidth][r]{\ujs@fitheader{.18\headwidth}{#3}}%
+  }%
+}
+
+\newcommand{\ujs@bodyheader}{%
+  \ifnum\value{page}=1\relax
+    \vbox{%
+      \ujs@headerrow{\ujs@value@author}{\ujs@value@title}{\ujs@value@studentid}%
+      \zihao{-5}\baselineskip=14pt
+      \ujs@headerrow{\ujs@value@date}{\ujs@value@ecourse}{\ujs@value@year}%
+    }%
+  \else
+    % 按正文页码判断，单面排版也能交替显示
+    \hbox to \headwidth{%
+      \ifodd\value{page}%
+        \ujs@fitheader{.9\headwidth}{\ifdefempty{\ujs@value@oddheader}{\leftmark}{\ujs@value@oddheader}}%
+        \hfil\thepage
+      \else
+        \thepage\hfil\ujs@fitheader{.9\headwidth}{\ujs@value@headertext}%
+      \fi
+    }%
+  \fi
+}
+
+% 前置部分单独设置，参考文献等后置部分沿用正文页眉
+\renewcommand{\headrulewidth}{0.5pt}
+\fancypagestyle{frontmatter}{%
+  \fancyhf{}
+  \fancyhead[C]{\normalfont\zihao{5}\ujs@fitheader{\headwidth}{\ujs@value@headertext}}
+  \fancyfoot[C]{\zihao{5}\thepage}
+}
+\fancypagestyle{mainmatter}{%
+  \fancyhf{}
+  \fancyhead[C]{\normalfont\zihao{5}\ujs@bodyheader}
+}
+\pagestyle{mainmatter}
+
+% 摘要和目录使用大写罗马数字
 \renewcommand{\frontmatter}{%
   \clearpage
   \@mainmatterfalse
   \pagenumbering{Roman}
-  \pagestyle{mainmatter}
+  \ctexset{chapter/pagestyle=frontmatter}
+  \pagestyle{frontmatter}
 }
 
 % 正文开始时切换页面样式
@@ -260,6 +291,7 @@
   \clearpage
   \@mainmattertrue
   \pagenumbering{arabic}
+  \ctexset{chapter/pagestyle=mainmatter}
   \pagestyle{mainmatter}
 }
 
@@ -316,6 +348,11 @@
 
 % 定义值存储
 \def\ujs@value@title{}
+\def\ujs@value@headertext{江苏大学课程报告}
+\def\ujs@value@oddheader{}
+\def\ujs@value@ecourse{}
+\def\ujs@dateyear{\number\year}
+\def\ujs@value@year{\ujs@dateyear}
 \def\ujs@value@studentid{}
 \def\ujs@value@class{}
 \def\ujs@value@author{}
@@ -326,11 +363,24 @@
 
 % 定义用户命令
 \newcommand{\ctitle}[1]{\def\ujs@value@title{#1}}
+\newcommand{\headertext}[1]{\def\ujs@value@headertext{#1}}
+\newcommand{\oddheadertext}[1]{\def\ujs@value@oddheader{#1}}
+\newcommand{\ecourse}[1]{\def\ujs@value@ecourse{#1}}
+\newcommand{\reportyear}[1]{\def\ujs@value@year{#1}}
 \newcommand{\studentid}[1]{\def\ujs@value@studentid{#1}}
 \newcommand{\class}[1]{\def\ujs@value@class{#1}}
 \renewcommand{\author}[1]{\def\ujs@value@author{#1}}
 \newcommand{\reporttype}[1]{\def\ujs@value@reporttype{#1}}
-\renewcommand{\date}[1]{\def\ujs@value@date{#1}}
+% 从日期中提取四位年份，显式指定的 \reportyear 优先
+\ExplSyntaxOn
+\RenewDocumentCommand \date { m }
+  {
+    \def\ujs@value@date{#1}
+    \regex_extract_once:nnNTF { [0-9]{4} } {#1} \l_tmpa_seq
+      { \cs_set:Npx \ujs@dateyear { \seq_item:Nn \l_tmpa_seq {1} } }
+      { \def\ujs@dateyear{\tl_if_eq:nnT {#1} {\today} {\number\year}} }
+  }
+\ExplSyntaxOff
 \newcommand{\ckeywords}[1]{\def\ujs@value@ckeywords{#1}}
 \newcommand{\ekeywords}[1]{\def\ujs@value@ekeywords{#1}}
 
@@ -346,6 +396,7 @@
 
 \renewcommand{\maketitle}{%
   \begin{titlepage}
+    \hypersetup{pageanchor=false}% 避免与正文第一页共用 page.1
     \pagestyle{empty}
     \begin{center}
       % 标题
@@ -443,7 +494,6 @@
 
 \AtBeginDocument{%
   \hypersetup{
-    colorlinks = true,
     linkcolor = black,
     citecolor = black,
     urlcolor = blue,
@@ -464,6 +514,7 @@
 \renewcommand\bibname{参考文献}
 \renewcommand{\bibsection}{%
   \clearpage
+  \markboth{\bibname}{}
   \phantomsection
   \addcontentsline{toc}{chapter}{\bibname}
   \begin{center}

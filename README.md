@@ -4,7 +4,7 @@
 
 适用于江苏大学本科生的课程报告和课程设计，最适配通信工程专业的排版规范。
 
-**直接使用：[下载精简模板 ZIP](https://github.com/XCMB-haochi/UJS-Report-LaTeX-Template/releases/latest/download/ujsreport-template.zip)** · [查看 PDF 示例](https://github.com/XCMB-haochi/UJS-Report-LaTeX-Template/releases/latest/download/example.pdf)
+**[查看当前版本 PDF 示例](out/example.pdf)** · [下载当前源码 ZIP](https://github.com/XCMB-haochi/UJS-Report-LaTeX-Template/archive/refs/heads/main.zip) · [下载最近发布的精简模板 ZIP](https://github.com/XCMB-haochi/UJS-Report-LaTeX-Template/releases/latest/download/ujsreport-template.zip)
 
 精简包仅保留编译和填写报告所需的文件。在已安装 TeX Live 的 Windows 环境下，解压后运行 `latexmk -xelatex example.tex` 即可编译。
 
@@ -76,12 +76,31 @@ xelatex example.tex
 在 `example.tex` 中修改：
 
 ```latex
-\ctitle{报告标题}
+\ctitle{通信系统原理与应用分析}       % 封面和正文首页的题目
+\headertext{通信原理课程报告}         % 摘要、目录及正文偶数页
+\ecourse{Principles of Communication Systems}
 \studentid{学号}
 \class{班级}
 \author{姓名}
 \reporttype{报告类型}
 \date{2025年1月}
+```
+
+### 页眉设置
+
+正文首页使用双行页眉，页码从 1 开始计数，首页隐藏页码。第二行使用略小的字号，年份默认取自 `\date` 中的首个四位数字，也可以用 `\reportyear{2025}` 单独指定。
+
+| 左对齐 | 居中 | 右对齐 |
+| :--- | :---: | ---: |
+| 姓名 | 报告题目 | 学号 |
+| 日期 | 英文课程名 | 年份 |
+
+从正文第 2 页起，偶数页左侧为页码、右侧为课程报告名，奇数页左侧为当前章名、右侧为页码。单面和双面模式均按正文页码交替。长章名可用 `\chapter[短标题]{完整标题}` 同时设置目录和页眉中的简称。
+
+如需让所有后续奇数页显示同一标题，在导言区添加以下设置。删除该行或使用 `\oddheadertext{}` 即可恢复动态章名。
+
+```latex
+\oddheadertext{通信系统原理与应用分析}
 ```
 
 ## 推荐工作流
@@ -100,8 +119,8 @@ xelatex example.tex
 - **一级标题**：小三号黑体居中
 - **二级标题**：四号黑体
 - **三级标题**：小四号黑体
-- **页眉**：正面``xxxx报告``，反面``班级  学号  姓名``
-- **页码**：前置部分大写罗马数字，正文阿拉伯数字，居中
+- **页眉**：摘要和目录居中显示课程报告名，正文首页双行三栏，后续页按奇偶交替，横线为 0.5 pt
+- **页码**：前置部分为页脚居中的大写罗马数字，正文为页眉外侧的阿拉伯数字，正文首页隐藏
 - **参考文献**：GB/T 7714 格式
 - **图片、表格和算法**：优先使用 `[htbp]`，允许浮动以减少页尾留白；示例见 `data/chapter02.tex`。显式使用 `[h]` 或 `[H]` 会覆盖默认位置设置，除非确有需要，不要限制为单一位置。
 
