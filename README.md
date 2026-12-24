@@ -4,7 +4,7 @@
 
 适用于江苏大学本科生的课程报告和课程设计，最适配通信工程专业的排版规范。
 
-**[查看当前版本 PDF 示例](out/example.pdf)** · [下载当前源码 ZIP](https://github.com/XCMB-haochi/UJS-Report-LaTeX-Template/archive/refs/heads/main.zip) · [下载最近发布的精简模板 ZIP](https://github.com/XCMB-haochi/UJS-Report-LaTeX-Template/releases/latest/download/ujsreport-template.zip)
+**[下载最新版精简模板 ZIP](https://github.com/XCMB-haochi/UJS-Report-LaTeX-Template/releases/latest/download/ujsreport-template.zip)** · [查看配套 PDF 示例](https://github.com/XCMB-haochi/UJS-Report-LaTeX-Template/releases/latest/download/example.pdf) · [下载完整源码 ZIP](https://github.com/XCMB-haochi/UJS-Report-LaTeX-Template/archive/refs/heads/main.zip)
 
 精简包仅保留编译和填写报告所需的文件。在已安装 TeX Live 的 Windows 环境下，解压后运行 `latexmk -xelatex example.tex` 即可编译。
 
@@ -90,12 +90,17 @@ xelatex example.tex
 
 正文首页使用双行页眉，页码从 1 开始计数，首页隐藏页码。第二行使用略小的字号，年份默认取自 `\date` 中的首个四位数字，也可以用 `\reportyear{2025}` 单独指定。
 
-| 左对齐 | 居中 | 右对齐 |
-| :--- | :---: | ---: |
-| 姓名 | 报告题目 | 学号 |
-| 日期 | 英文课程名 | 年份 |
+![正文首页的双行页眉，左侧为姓名和日期，中间为题目和英文课程名，右侧为学号和年份](docs/images/header-first.png)
 
-从正文第 2 页起，偶数页左侧为页码、右侧为课程报告名，奇数页左侧为当前章名、右侧为页码。单面和双面模式均按正文页码交替。长章名可用 `\chapter[短标题]{完整标题}` 同时设置目录和页眉中的简称。
+**偶数页**左侧为页码，右侧为课程报告名。
+
+![正文第 2 页页眉](docs/images/header-even.png)
+
+**后续奇数页**左侧为当前章名，右侧为页码。
+
+![正文第 3 页页眉](docs/images/header-odd.png)
+
+单面和双面模式均按正文页码交替。长章名可用 `\chapter[短标题]{完整标题}` 同时设置目录和页眉中的简称。
 
 如需让所有后续奇数页显示同一标题，在导言区添加以下设置。删除该行或使用 `\oddheadertext{}` 即可恢复动态章名。
 

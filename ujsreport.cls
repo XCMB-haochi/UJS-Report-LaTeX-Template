@@ -2,12 +2,12 @@
 % 江苏大学课程报告与结课论文模板
 % 基于清华大学模板架构，融合江苏大学定制元素
 %
-% 版本：1.0.0
-% 日期：2025-12-29
+% 版本：1.1.0
+% 日期：2026-12-25
 % 作者：Based on ThuThesis by Tsinghua TUNA
 
 \NeedsTeXFormat{LaTeX2e}[2017/04/15]
-\ProvidesClass{ujsreport}[2025/12/29 v1.0.0 Jiangsu University Report and Course Paper Template]
+\ProvidesClass{ujsreport}[2026/12/25 v1.1.0 Jiangsu University Report and Course Paper Template]
 
 %% ============================================================================
 %% 选项处理
